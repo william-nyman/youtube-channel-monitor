@@ -1,5 +1,6 @@
 import re
 import threading
+from datetime import datetime
 
 from . import notifications, youtube_client
 from .exceptions import (
@@ -8,6 +9,10 @@ from .exceptions import (
 from .repositories import database
 from .repositories.channel_repository import ChannelRepository
 from .repositories.video_repository import VideoRepository
+
+
+def check_if_short(link):
+    return "/shorts/" in link
 
 
 def validate_youtube_handle_format(handle):
@@ -20,47 +25,43 @@ def add_new_channel(handle):
 
     channel = youtube_client.resolve_channel_handle(handle)
 
-    video = youtube_client.fetch_latest_video(channel)
-
-    if video is None:
-        return
-
-    print(video.title)
-
     with database.transaction() as connection:
         ChannelRepository(connection).save_channel(channel)
-        VideoRepository(connection).save_video(video)
 
     return channel
 
 
-def set_baseline_short(channel_id):
-    video = youtube_client.fetch_latest_short(channel_id)
-
-    if video is None:
-        return
-
-    print(video.title)
-
-    with database.transaction() as connection:
-        VideoRepository(connection).save_video(video)
-
-
 def check_channel_for_new_videos(channel):
+    channel_added_at = datetime.fromisoformat(channel.added_at)
+
     videos = youtube_client.fetch_recent_videos(channel)
 
     if videos is None:
         return
 
     for video in reversed(videos):
-        with database.transaction() as connection:
-            video_exists = VideoRepository(connection).check_if_video_exist_in_database(
-                video
-            )
+        published = datetime.fromisoformat(video.published)
 
-        if not video_exists and notifications.send_new_video_notification(video):
+        # Ignore videos published before monitoring of this channel started.
+        if published < channel_added_at:
+            continue
+
+        with database.transaction() as connection:
+            video_exists = VideoRepository(connection).video_exists(video)
+
+        if video_exists:
+            continue
+
+        should_monitor_shorts = bool(channel.monitor_shorts)
+
+        if not should_monitor_shorts and check_if_short(video.link):
             with database.transaction() as connection:
                 VideoRepository(connection).save_video(video)
+
+        else:
+            if notifications.send_new_video_notification(video):
+                with database.transaction() as connection:
+                    VideoRepository(connection).save_video(video)
 
 
 def check_for_new_videos(channels):

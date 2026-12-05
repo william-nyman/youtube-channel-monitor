@@ -78,14 +78,6 @@ def delete_channel(channel_id: str):
 @app.patch("/channels/{channel_id}", status_code=status.HTTP_204_NO_CONTENT)
 def update_shorts_setting(channel_id: str, setting: ShortsSetting):
     with database.transaction() as connection:
-        should_monitor_shorts = ChannelRepository(connection).should_monitor_shorts(
-            channel_id
-        )
-
-    if setting.monitor_shorts and not should_monitor_shorts:
-        monitoring_service.set_baseline_short(channel_id)
-
-    with database.transaction() as connection:
         ChannelRepository(connection).set_monitor_shorts(
             channel_id, setting.monitor_shorts
         )

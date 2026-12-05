@@ -43,16 +43,7 @@ def commands():
     elif args.command == "shorts":
         if args.setting == "on":
             with database.transaction() as connection:
-                should_monitor_shorts = ChannelRepository(
-                    connection
-                ).should_monitor_shorts(args.channel_id)
-
-            if not should_monitor_shorts:
-                monitoring_service.set_baseline_short(args.channel_id)
-                with database.transaction() as connection:
-                    ChannelRepository(connection).set_monitor_shorts(
-                        args.channel_id, True
-                    )
+                ChannelRepository(connection).set_monitor_shorts(args.channel_id, True)
 
         elif args.setting == "off":
             with database.transaction() as connection:

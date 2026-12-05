@@ -1,6 +1,3 @@
-from datetime import datetime
-
-
 class VideoRepository:
     def __init__(self, connection):
         self.connection = connection
@@ -48,22 +45,7 @@ class VideoRepository:
             ),
         )
 
-    def check_if_video_exist_in_database(self, video):
-        newest = self.connection.execute(
-            """
-            SELECT MAX(published)
-            FROM videos
-            WHERE channel_id = ?
-            """,
-            (video.channel_id,),
-        ).fetchone()[0]
-
-        if newest is None:
-            return False
-
-        published = datetime.fromisoformat(video.published)
-        newest = datetime.fromisoformat(newest)
-
+    def video_exists(self, video):
         matching_video = self.connection.execute(
             """
             SELECT yt_videoid
@@ -73,7 +55,4 @@ class VideoRepository:
             (video.channel_id, video.yt_videoid),
         ).fetchone()
 
-        if matching_video is None:
-            return published <= newest
-        else:
-            return True
+        return matching_video is not None

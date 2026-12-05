@@ -12,10 +12,6 @@ from .models import Channel, Video
 logger = logging.getLogger(__name__)
 
 
-def check_if_short(link):
-    return "/shorts/" in link
-
-
 def resolve_channel_handle(handle):
     r = requests.get(f"https://www.youtube.com/{handle}")
 
@@ -39,64 +35,6 @@ def resolve_channel_handle(handle):
     return channel
 
 
-def fetch_latest_video(channel):
-    parsed = feedparser.parse(
-        f"https://www.youtube.com/feeds/videos.xml?channel_id={channel.channel_id}"
-    )
-
-    for video in parsed["entries"]:
-        link = video["link"]
-
-        if check_if_short(link):
-            continue
-
-        video = Video(
-            yt_videoid=video["yt_videoid"],
-            title=video["title"],
-            link=video["link"],
-            name=video["author"],
-            published=video["published"],
-            thumbnail=video["media_thumbnail"][0]["url"],
-            channel_id=video["yt_channelid"],
-        )
-
-        return video
-
-
-def fetch_latest_short(channel_id):
-    parsed = feedparser.parse(
-        f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
-    )
-
-    status = parsed.get("status")
-
-    if status is not None and not 200 <= status < 300:
-        logger.error(
-            f"Feedparser request failed when fetching latest short, status code: HTTP {status}"
-        )
-        return
-
-    if parsed.get("bozo"):
-        bozo_exception = parsed.get("bozo_exception")
-        logger.error(f"Feed problem: {bozo_exception}")
-
-    for video in parsed["entries"]:
-        link = video["link"]
-
-        if check_if_short(link):
-            video = Video(
-                yt_videoid=video["yt_videoid"],
-                title=video["title"],
-                link=video["link"],
-                name=video["author"],
-                published=video["published"],
-                thumbnail=video["media_thumbnail"][0]["url"],
-                channel_id=video["yt_channelid"],
-            )
-
-            return video
-
-
 def fetch_recent_videos(channel):
     parsed = feedparser.parse(
         f"https://www.youtube.com/feeds/videos.xml?channel_id={channel.channel_id}"
@@ -116,39 +54,20 @@ def fetch_recent_videos(channel):
 
     videos = []
 
-    if not bool(channel.monitor_shorts):
-        for video in parsed["entries"]:
-            if not check_if_short(video["link"]):
-                video = Video(
-                    yt_videoid=video["yt_videoid"],
-                    title=video["title"],
-                    link=video["link"],
-                    name=video["author"],
-                    published=video["published"],
-                    thumbnail=video["media_thumbnail"][0]["url"],
-                    channel_id=video["yt_channelid"],
-                )
+    for video in parsed["entries"]:
+        video = Video(
+            yt_videoid=video["yt_videoid"],
+            title=video["title"],
+            link=video["link"],
+            name=video["author"],
+            published=video["published"],
+            thumbnail=video["media_thumbnail"][0]["url"],
+            channel_id=video["yt_channelid"],
+        )
 
-                videos.append(video)
+        videos.append(video)
 
-            if len(videos) == 5:
-                break
-
-    else:
-        for video in parsed["entries"]:
-            video = Video(
-                yt_videoid=video["yt_videoid"],
-                title=video["title"],
-                link=video["link"],
-                name=video["author"],
-                published=video["published"],
-                thumbnail=video["media_thumbnail"][0]["url"],
-                channel_id=video["yt_channelid"],
-            )
-
-            videos.append(video)
-
-            if len(videos) == 10:
-                break
+        if len(videos) == 10:
+            break
 
     return videos

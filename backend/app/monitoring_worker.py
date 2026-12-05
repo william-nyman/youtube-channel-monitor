@@ -1,7 +1,7 @@
 import asyncio
 import logging
 
-from youtube_channel_monitor import monitoring_service
+from app import monitoring_service
 
 from .repositories import database
 from .repositories.channel_repository import ChannelRepository

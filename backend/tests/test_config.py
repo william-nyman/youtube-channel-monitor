@@ -1,4 +1,4 @@
-from youtube_channel_monitor.config import interval_minutes
+from app.config import interval_minutes
 
 
 def test_interval_minutes(tmp_path, monkeypatch):

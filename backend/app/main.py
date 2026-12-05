@@ -4,8 +4,8 @@ import threading
 
 import uvicorn
 
-from youtube_channel_monitor import monitoring_worker
-from youtube_channel_monitor.repositories.video_repository import VideoRepository
+from app import monitoring_worker
+from app.repositories.video_repository import VideoRepository
 
 from . import config
 from .repositories import database
@@ -14,7 +14,7 @@ from .repositories.channel_repository import ChannelRepository
 
 def create_server():
     config = uvicorn.Config(
-        "youtube_channel_monitor.api:app",
+        "app.api:app",
         host="0.0.0.0",
         port=8000,
         workers=1,

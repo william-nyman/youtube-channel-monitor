@@ -42,4 +42,5 @@ jobs:
               run: pnpm run build
 
             - name: Run Python tests
+              working-directory: backend
               run: uv run --locked --python "${{ matrix.python-version }}" python -m pytest -v

@@ -11,7 +11,7 @@ from .repositories.channel_repository import ChannelRepository
 from .repositories.video_repository import VideoRepository
 
 
-def check_if_short(link):
+def is_short(link):
     return "/shorts/" in link
 
 
@@ -54,7 +54,7 @@ def check_channel_for_new_videos(channel):
 
         should_monitor_shorts = bool(channel.monitor_shorts)
 
-        if not should_monitor_shorts and check_if_short(video.link):
+        if not should_monitor_shorts and is_short(video.link):
             with database.transaction() as connection:
                 VideoRepository(connection).save_video(video)
 

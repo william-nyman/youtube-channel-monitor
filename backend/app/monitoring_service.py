@@ -16,12 +16,17 @@ def is_short(link):
 
 
 def validate_youtube_handle_format(handle):
-    return re.search("^@[A-Za-z0-9](?:[A-Za-z0-9_.-]{1,28}[A-Za-z0-9])?$", handle)
+    if (
+        re.fullmatch("^@[A-Za-z0-9](?:[A-Za-z0-9_.-]{1,28}[A-Za-z0-9])?$", handle)
+        is not None
+    ):
+        return True
+    else:
+        raise InvalidHandleError
 
 
 def add_new_channel(handle):
-    if not validate_youtube_handle_format(handle):
-        raise InvalidHandleError
+    validate_youtube_handle_format(handle)
 
     channel = youtube_client.resolve_channel_handle(handle)
 

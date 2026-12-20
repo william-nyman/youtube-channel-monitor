@@ -35,8 +35,6 @@ class ChannelRepository:
             return True
 
         except sqlite3.IntegrityError:
-            print("Channel already exists in database")
-
             raise ChannelAlreadyExistsError
 
     def get_channels(self):

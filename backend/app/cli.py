@@ -64,12 +64,28 @@ def commands():
 
     elif args.command == "shorts":
         if args.setting == "on":
-            with database.transaction() as connection:
-                ChannelRepository(connection).set_monitor_shorts(args.channel_id, True)
+            try:
+                with database.transaction() as connection:
+                    ChannelRepository(connection).set_monitor_shorts(
+                        args.channel_id, True
+                    )
+                print("Shorts are turned on.")
+            except ChannelNotFoundInDatabaseError:
+                print(
+                    f'No channel with the id "{args.channel_id}" was found in the database. Check your spelling and try again.'
+                )
 
         elif args.setting == "off":
-            with database.transaction() as connection:
-                ChannelRepository(connection).set_monitor_shorts(args.channel_id, False)
+            try:
+                with database.transaction() as connection:
+                    ChannelRepository(connection).set_monitor_shorts(
+                        args.channel_id, False
+                    )
+                print("Shorts are turned off.")
+            except ChannelNotFoundInDatabaseError:
+                print(
+                    f'No channel with the id "{args.channel_id}" was found in the database. Check your spelling and try again.'
+                )
 
     elif args.command == "list":
         with database.transaction() as connection:

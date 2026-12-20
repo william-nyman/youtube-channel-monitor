@@ -8,6 +8,7 @@ from app import monitoring_worker
 from app.repositories.video_repository import VideoRepository
 
 from . import config
+from .logging import setup_logging
 from .repositories import database
 from .repositories.channel_repository import ChannelRepository
 
@@ -30,6 +31,8 @@ async def run_server(server):
 
 
 async def main():
+    setup_logging()
+
     pathlib.Path("data/").mkdir(parents=True, exist_ok=True)
 
     with database.transaction() as connection:

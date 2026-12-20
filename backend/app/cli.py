@@ -1,6 +1,7 @@
 import argparse
 
 from app.exceptions import (
+    ChannelAlreadyExistsError,
     ChannelNotFoundError,
     ChannelNotFoundInDatabaseError,
     InvalidHandleError,
@@ -51,6 +52,8 @@ def commands():
             print(
                 f"No channel found for {args.handle}. Check the spelling or try a different search."
             )
+        except ChannelAlreadyExistsError:
+            print("This channel already exists in the database.")
 
     elif args.command == "delete":
         try:

@@ -1,5 +1,7 @@
 import argparse
 
+from app.exceptions import ChannelNotFoundError, InvalidHandleError
+
 from . import monitoring_service
 from .repositories import database
 from .repositories.channel_repository import ChannelRepository
@@ -34,7 +36,17 @@ def commands():
     args = parser.parse_args()
 
     if args.command == "add":
-        monitoring_service.add_new_channel(args.handle)
+        try:
+            channel = monitoring_service.add_new_channel(args.handle)
+            print(f'Channel "{channel.name}" added')
+        except InvalidHandleError:
+            print(
+                'Invalid handle. Check the spelling and try again. Must start with an "@".'
+            )
+        except ChannelNotFoundError:
+            print(
+                f"No channel found for {args.handle}. Check the spelling or try a different search."
+            )
 
     elif args.command == "delete":
         with database.transaction() as connection:

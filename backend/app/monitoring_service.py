@@ -40,6 +40,8 @@ def add_new_channel(handle):
 
 
 def check_channel_for_new_videos(channel):
+    logger.debug(f"Checking new videos for channel {channel.name}")
+
     channel_added_at = datetime.fromisoformat(channel.added_at)
 
     videos = youtube_client.fetch_recent_videos(channel)
@@ -49,6 +51,10 @@ def check_channel_for_new_videos(channel):
         return
 
     for video in reversed(videos):
+        logger.debug(
+            f"Checking video {video.title} {video.link} for channel {video.name}"
+        )
+
         published = datetime.fromisoformat(video.published)
 
         # Ignore videos published before monitoring of this channel started.
@@ -66,11 +72,17 @@ def check_channel_for_new_videos(channel):
         if not should_monitor_shorts and is_short(video.link):
             with database.transaction() as connection:
                 VideoRepository(connection).save_video(video)
+            logger.debug(
+                f"Quietly saving short video {video.title} {video.link} for channel {video.name}"
+            )
 
         else:
             if notifications.send_new_video_notification(video):
                 with database.transaction() as connection:
                     VideoRepository(connection).save_video(video)
+                logger.info(
+                    f"Notification sent and video saved for new video {video.title} {video.link} for channel {video.name}"
+                )
 
 
 def check_for_new_videos(channels):

@@ -1,3 +1,4 @@
+import logging
 import re
 import threading
 from datetime import datetime
@@ -9,6 +10,8 @@ from .exceptions import (
 from .repositories import database
 from .repositories.channel_repository import ChannelRepository
 from .repositories.video_repository import VideoRepository
+
+logger = logging.getLogger(__name__)
 
 
 def is_short(link):
@@ -42,6 +45,7 @@ def check_channel_for_new_videos(channel):
     videos = youtube_client.fetch_recent_videos(channel)
 
     if videos is None:
+        logger.info(f"No videos where found for {channel.name}")
         return
 
     for video in reversed(videos):

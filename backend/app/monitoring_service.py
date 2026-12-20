@@ -20,7 +20,7 @@ def is_short(link):
 
 def validate_youtube_handle_format(handle):
     if (
-        re.fullmatch("^@[A-Za-z0-9](?:[A-Za-z0-9_.-]{1,28}[A-Za-z0-9])?$", handle)
+        re.fullmatch(r"^@[A-Za-z0-9][A-Za-z0-9_.-]{1,28}[A-Za-z0-9]$", handle)
         is not None
     ):
         return True

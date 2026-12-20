@@ -30,6 +30,9 @@ def test_validate_youtube_handle_format_raises_InvalidHandleError():
         validate_youtube_handle_format("@ab")
 
     with pytest.raises(InvalidHandleError):
+        validate_youtube_handle_format("@a")
+
+    with pytest.raises(InvalidHandleError):
         validate_youtube_handle_format("veritasium")
 
     with pytest.raises(InvalidHandleError):

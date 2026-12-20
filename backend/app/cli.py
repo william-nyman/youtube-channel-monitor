@@ -1,6 +1,10 @@
 import argparse
 
-from app.exceptions import ChannelNotFoundError, InvalidHandleError
+from app.exceptions import (
+    ChannelNotFoundError,
+    ChannelNotFoundInDatabaseError,
+    InvalidHandleError,
+)
 
 from . import monitoring_service
 from .repositories import database
@@ -49,8 +53,14 @@ def commands():
             )
 
     elif args.command == "delete":
-        with database.transaction() as connection:
-            ChannelRepository(connection).delete_channel(args.channel_id)
+        try:
+            with database.transaction() as connection:
+                ChannelRepository(connection).delete_channel(args.channel_id)
+            print("Deletion was successful.")
+        except ChannelNotFoundInDatabaseError:
+            print(
+                f'No channel with the id "{args.channel_id}" was found in the database. Check your spelling and try again.'
+            )
 
     elif args.command == "shorts":
         if args.setting == "on":
